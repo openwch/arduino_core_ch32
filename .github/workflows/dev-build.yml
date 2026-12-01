@@ -59,15 +59,17 @@ jobs:
         run: |
           cd core
           PREV=$(git tag -l --sort=-creatordate | grep -E '^(dev-)?[0-9]+\.[0-9]+\.[0-9]+' | head -1)
-          CHANGES=$(git log --no-merges --format='- %s' ${PREV:+$PREV..}"$GITHUB_SHA")
+          # GitHub's own list: merged PRs with authors, new contributors, full changelog link
+          CHANGES=$(gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$TAG" \
+            -f target_commitish="$GITHUB_SHA" ${PREV:+-f previous_tag_name="$PREV"} --jq .body) \
+            || CHANGES=$(git log --no-merges --format='- %s' ${PREV:+$PREV..}"$GITHUB_SHA")
           {
             echo "Dev build of \`main\` from $DATE (commit ${GITHUB_SHA::7})."
             echo
             echo "It has the fixes merged since the last release, before they are tested on every board,"
             echo "so it may still have problems. For normal use, stay on the latest release."
             echo
-            echo "**What changed${PREV:+ since $PREV}:**"
-            echo "${CHANGES:-- nothing new since $PREV}"
+            echo "${CHANGES:-Nothing new since $PREV.}"
             echo
             echo "**To install it:** add this URL under File > Preferences > Additional boards manager URLs,"
             echo "next to the stable one, then pick $VERSION for CH32 MCU EVT Boards in the Boards Manager:"
