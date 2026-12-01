@@ -3,7 +3,9 @@
 ### **What is the EEPROM library**
 
 The EEPROM library provides an easy to use interface to interact with the internal non-volatile storage found in Arduino boards. 
-This CH32 version of the library provides a familiar API to emulated EEPROM using the Option bytes area in flash memory.
+This CH32 version of the library provides a familiar API to emulated EEPROM:
+- **CH32V00x and CH32VM00X**: 26 bytes in the option bytes area (below).
+- **The other series** (V10x, V20x, V30x, X035, L10x, V4x7): 1024 bytes in the last page of the code flash. `commit()` erases and writes that page (the last 1 KB; 4 KB on the V4x7). If the sketch itself reaches that page, `EEPROM.length()` is 0 and nothing is written. On the 144 MHz chips `commit()` halves the system clock and turns interrupts off for the few milliseconds it takes, as the reference manual asks for flash writes above 120 MHz.
 
 Ported to CH32 by Maxint R&D, based on multiple sources:
 - Code from the Option Data example of CH32V003fun by @CNLOHR.
@@ -41,7 +43,7 @@ Layout for uint8_t _data[26]: { ob[4], ob[6], ob[16...62] ].
 
 The first release of this library was made for the CH32V003 and only uses the user select word storage area. 
 It was tested using Arduino IDE 2.3.2 and OpenWCH core 1.0.4. 
-Future releases of this library may support other CH32 processors and allow for larger memory sizes.
+The other CH32 series use 1024 bytes of the code flash instead (see the top of this page).
 
 ### **How to use this library**
 To use the library in your sketch you'll need to reference the library header file. You do this by adding an include directive to the top of your sketch. The library provides a global object variable named `EEPROM`. You use this object to access the library functions that are listed below.
@@ -86,7 +88,7 @@ This method returns the `bool` true value to indicate success. The current imple
 
 #### **`EEPROM.length()`** [[_example_]](examples/eeprom_counter/eeprom_counter.ino)
 
-This method returns an `size_t` containing the number of elements in the emulated EEPROM. On the CH32V003 there are 2+24 bytes available. _Future releases of this library may allow the begin() method to specify a larger size._
+This method returns an `size_t` containing the number of elements in the emulated EEPROM. On the CH32V003 there are 2+24 bytes available; on the other series 1024 (0 if the sketch fills the flash up to the EEPROM page).
 
 #### **`EEPROM.read( address )`** [[_example_]](examples/eeprom_read/eeprom_read.ino)
 
@@ -151,7 +153,7 @@ The method returns a `uint32_t` value, containing the data0 and data1 bytes and 
 
 ## Features & limitations
 - The first release of this library was made only for the CH32V003 and has been tested on that MCU only. Other members of the CH32 may behave incorrectly or not work at all. 
-- This EEPROM implementation for the CH32V003 has only 26 bytes available. When addressing more, things are likely to go wrong. A future release may allow using more pages from the flash memory.
+- On the CH32V00x/VM00X only 26 bytes are available; on the other series 1024. Addresses past `EEPROM.length()` are ignored.
 - Most CH32 EEPROM methods are the same as their equivalent on regular Arduino's. BEWARE: The begin() and end() methods are like their counterparts for ESP8266/ESP32, but are very different from the begin() and end() methods of EEPROM v2.0 by Christopher Andrews, who introduced them to support C++ iterators. This library follows the begin() convention introduced by the Serial and Wire classes, i.e. to initialize the object.
 
 ## Disclaimer

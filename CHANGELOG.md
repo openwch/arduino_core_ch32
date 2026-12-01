@@ -2,6 +2,28 @@
 
 All releases are installable from the Arduino Boards Manager (`package_ch32v_index.json`); older versions stay available there.
 
+## Unreleased (in the dev builds)
+
+### New
+
+- **CH32V303CBT6** generic board ([#239](https://github.com/openwch/arduino_core_ch32/pull/239) by @kingovchouffe)
+- **USB CDC serial** on the CH32X035: Tools → USB support → USB CDC Serial ([#291](https://github.com/openwch/arduino_core_ch32/pull/291) by @lemio)
+- `USBPD_SINK`: a simpler API with examples ([#290](https://github.com/openwch/arduino_core_ch32/pull/290) by @lemio)
+- **Servo** library: up to 12 servos on any pins ([#139](https://github.com/openwch/arduino_core_ch32/issues/139))
+- **EEPROM** keeps 1024 bytes in the last flash page on the V10x, V20x, V30x, X035, L10x and V4x7 ([#213](https://github.com/openwch/arduino_core_ch32/issues/213))
+- V407: DAC output, `TRNG` and `CAN` libraries
+- V305/V307: USART1 on PB15/PA8 (`Serial.setRx(PA8); Serial.setTx(PB15);`) ([#82](https://github.com/openwch/arduino_core_ch32/issues/82))
+- A board can set its own USB VID/PID for the X035 USB serial ([#302](https://github.com/openwch/arduino_core_ch32/pull/302) by @cumin777)
+- Dev builds in the Boards Manager, from a second index URL (see the README)
+
+### Fixed
+
+- `analogWrite()` on the TIM1 complementary (N) outputs of the X035 and the other series ([#183](https://github.com/openwch/arduino_core_ch32/issues/183))
+- `USBPD_SINK` `requestVoltage()` picks a fixed PDO before a PPS range
+- `Wire` on the X035 full-remap pins PC18/PC19 (the debug pins are released) ([#300](https://github.com/openwch/arduino_core_ch32/pull/300) by @cumin777)
+- The V303CBT6 runs at its real clock (`millis()` was 9x slow)
+- Build warning about `GetTick` in the Wire driver ([#57](https://github.com/openwch/arduino_core_ch32/issues/57))
+
 ## 1.0.7 (2026-11-13)
 
 ### New
