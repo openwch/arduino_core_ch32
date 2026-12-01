@@ -17,8 +17,8 @@
 
 ## Why this core
 
-- **One core for the CH32V family**: V003 and the V002/V004/V005/V006/V007 family, X035, V103, V203, V307, L103 and V407, from 16 KB to 512 KB of flash, with the same sketch code.
-- **Standard Arduino API**: `digitalWrite`, `analogRead`, `analogWrite`, `attachInterrupt`, `Serial`, `Wire`, `SPI`, `tone`, `HardwareTimer`, plus the WCH peripheral drivers for everything else.
+- **One core for the CH32V family**: V003 and the V002/V004/V005/V006/V007 family, X035, V103, V203, V303, V307, L103 and V407, from 16 KB to 512 KB of flash, with the same sketch code.
+- **Standard Arduino API**: `digitalWrite`, `analogRead`, `analogWrite`, `attachInterrupt`, `Serial`, `Wire`, `SPI`, `tone`, `HardwareTimer`, `Servo`, `EEPROM`, plus the WCH peripheral drivers for everything else.
 - **WCH's own toolchain**: GCC 15.2 with the WCH extensions (`xw` compressed instructions, hardware stack push/pop) and OpenOCD 2.12 for the WCH-LinkE, both installed by the Boards Manager.
 - **Tuning menus**: clock source and speed, optimization (LTO for the 16 KB V003), C library (nano, float printf/scanf), USB stack, upload method.
 - **Checked on hardware**: releases are run on the EVT boards of each series (GPIO, interrupts, ADC, PWM, timers, I2C, SPI, Serial) before they go to the Boards Manager.
@@ -97,7 +97,7 @@ If uploads still fail with `libusb` errors, contact the MounRiver Studio team at
 | **CH32X035** | CH32X035G8U EVT | QingKe V4C | 48 MHz | 62 KB / 20 KB | 1.0.1 |
 | **CH32V10x** | CH32V103R8T6 EVT | QingKe V3A | 72 MHz | 64 KB / 20 KB | 1.0.3 |
 | **CH32V20x** | CH32V203C6, C8, G6, G8, RB EVT, Adafruit QT Py CH32V203 | QingKe V4B | 144 MHz | up to 128 KB / 64 KB | 1.0.0 |
-| **CH32V30x** | CH32V307VCT6 EVT | QingKe V4F (FPU) | 144 MHz | 256 KB / 64 KB | 1.0.3 |
+| **CH32V30x** | CH32V307VCT6 EVT, CH32V303CBT6 generic board | QingKe V4F (FPU) | 144 MHz | 128-256 KB / 32-64 KB | 1.0.3 (V303: dev builds) |
 | **CH32L10x** | CH32L103C8T6 EVT | QingKe V4C | 96 MHz | 64 KB / 20 KB | 1.0.5 |
 | **CH32V4x7** | CH32V407VET6 EVT | QingKe V5F | 200 MHz | 512 KB / 200 KB | 1.0.7 |
 
@@ -110,18 +110,21 @@ More packages of the V002/V004/V005/V006/V007 family and the CH32X033 are on the
 | GPIO, pull-up/down, open drain | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `attachInterrupt` (EXTI) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `analogRead` (ADC) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `analogWrite` (PWM), `tone` | ✅ | ✅ | ✅ ¹ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| `analogWrite` (PWM), `tone` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `HardwareTimer` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✓ |
-| `Serial` (U(S)ART) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️ ² | ✅ |
+| `Servo` | ✓ | ✓ | ✅ | ✓ | ✓ | ✅ | ✓ | ✓ |
+| `Serial` (U(S)ART) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ⚠️ ¹ | ✅ |
 | `Wire` (I2C master) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✓ | ✅ |
 | `SPI` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✓ | ✅ |
-| LTO (Tools → Optimize) | ✅ | ✅ | ✅ | ⚠️ ⁴ | ⚠️ ⁴ | ⚠️ ⁴ | ⚠️ ⁴ | |
-| `EEPROM` (option bytes) | ✓ | | | ⚠️ ³ | | | | |
+| LTO (Tools → Optimize) | ✅ | ✅ | ✅ | ⚠️ ³ | ⚠️ ³ | ⚠️ ³ | ⚠️ ³ | |
+| `EEPROM` ² | ✓ | ✓ | ✅ | ✅ | ✅ | ✅ | ✓ | ✓ |
+| USB serial (`Serial` over USB) | | | ✅ | | | | | |
 | USB device (Adafruit TinyUSB) | | | | | ✓ | ✓ | | |
-| USB-PD sink (`USBPD_SINK`) | | | ✓ | | | | | |
+| USB-PD sink (`USBPD_SINK`) | | | ✅ | | | | | |
+| `CAN`, DAC, `TRNG` | | | | | | | | ✅ |
 
 ✅ checked on an EVT board · ✓ available, not yet checked on a board · ⚠️ known problem
-¹ not on complementary (N) timer outputs yet, [#183](https://github.com/openwch/arduino_core_ch32/issues/183) · ² [#149](https://github.com/openwch/arduino_core_ch32/issues/149) · ³ [#213](https://github.com/openwch/arduino_core_ch32/issues/213) · ⁴ LTO drops the core's interrupt handlers on these series ([#204](https://github.com/openwch/arduino_core_ch32/issues/204)); use the plain optimize options
+¹ [#149](https://github.com/openwch/arduino_core_ch32/issues/149) · ² V00x/VM00X: 26 bytes in the option bytes; the other series: 1024 bytes in the last flash page (dev builds) · ³ LTO drops the core's interrupt handlers on these series ([#204](https://github.com/openwch/arduino_core_ch32/issues/204)); use the plain optimize options
 
 Open problems are in the [issues](https://github.com/openwch/arduino_core_ch32/issues).
 
@@ -144,7 +147,7 @@ void loop() {
 }
 ```
 
-Analog inputs are also `A0`, `A1`, ... The default `Serial` is the USART wired to the WCH-Link on the EVT board. Other UARTs: `HardwareSerial Serial2(USART2);`, with the pins from the variant's pin map (USART2 on PA2/PA3 for the V20x and X035 boards; the other variants list only the `Serial` UART so far).
+Analog inputs are also `A0`, `A1`, ... The default `Serial` is the USART wired to the WCH-Link on the EVT board. Other UARTs: `HardwareSerial Serial2(USART2);`, with the pins from the variant's pin map (USART2 on PA2/PA3 for the V20x and X035 boards; the other variants list only the `Serial` UART so far). To move a UART to other pins, call `setRx()`/`setTx()` before `begin()`, e.g. `Serial.setRx(PA8); Serial.setTx(PB15);` for USART1 on the V305/V307.
 
 On CH32X035, select **Tools → USB support → USB CDC Serial** and the **48 MHz**
 clock to use `Serial` over the native USB port. The default option keeps
@@ -156,12 +159,12 @@ until the sketch reads it. Writes can return fewer bytes and set
 `Serial.getWriteError()` when the host disconnects or does not accept data
 within 250 ms. Use USB serial from the main program, not an interrupt.
 See [USBSerial.ino](examples/USBSerial/USBSerial.ino). The USB descriptors
-retain WCH's example VID/PID (`1a86:fe0c`); check their suitability before
-distributing a product. Native USB serial and USB-PD together have not been
+use WCH's example VID/PID (`1a86:fe0c`) unless the board sets its own with
+`build.vid`/`build.pid` in boards.txt; check them before distributing a product. Native USB serial and USB-PD together have not been
 tested. A PlatformIO-built USB firmware image compiled and passed flash
 readback, but did not enumerate in the latest hardware test.
 
-Library examples are under **File → Examples → (Examples for CH32 MCU EVT Boards)**: EEPROM, SPI (SPI flash), Wire (I2C scanner, AT24C02, I2C slave), USBPD_SINK.
+Library examples are under **File → Examples → (Examples for CH32 MCU EVT Boards)**: EEPROM, Servo (Sweep), SPI (SPI flash), Wire (I2C scanner, AT24C02, I2C slave), USBPD_SINK, and on the V407 CAN and TRNG.
 
 ### Using the WCH peripheral drivers
 
@@ -204,7 +207,7 @@ cores/arduino/       Arduino API (HardwareSerial, HardwareTimer, wiring_*, Tone,
 cores/arduino/ch32/  glue between the API and the WCH SDK (uart, analog, interrupt, clock, timer)
 variants/<series>/   one folder per chip or board: pin names, pin maps, enabled peripherals
 system/<series>/     WCH SDK: startup, linker scripts, peripheral drivers
-libraries/           Wire, SPI, EEPROM, USBPD_SINK, Adafruit TinyUSB
+libraries/           Wire, SPI, EEPROM, Servo, USBPD_SINK, CAN, TRNG, Adafruit TinyUSB
 boards.txt           boards and Tools-menu options
 platform.txt         build recipes, toolchain, upload tools
 ```
