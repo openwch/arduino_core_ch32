@@ -23,6 +23,31 @@
 
 #define OB_AVAIL_DATA_START 8  // valid for CH32V003; how about others?
 
+#if !defined(CH32V00x) && !defined(CH32VM00X)
+// The other series keep EEPROM_SIZE bytes in the last page of the code flash (#213).
+#define EEPROM_SIZE 1024
+#if defined(CH32V4x7)
+#define EEPROM_PAGE 4096    // FLASH_ErasePage() erases 4 KB
+#else
+#define EEPROM_PAGE 1024    // V10x: 1 KB sector; the others: four 256-byte fast pages
+#endif
+
+extern "C" char __FLASH_SIZE[];                   // upload.maximum_size, from platform.txt
+extern "C" char _data_lma[], _data_vma[], _edata[];
+
+static uint32_t eepromAddr(void)
+{
+  return FLASH_BASE + (uint32_t)__FLASH_SIZE - EEPROM_SIZE;
+}
+
+// the sketch must end below the page that commit() erases
+static bool eepromFree(void)
+{
+  uint32_t end = (uint32_t)_data_lma + (uint32_t)(_edata - _data_vma);
+  return end <= (uint32_t)__FLASH_SIZE - EEPROM_PAGE;
+}
+#endif
+
 EEPROMClass::EEPROMClass(void) {
 }
 
@@ -44,6 +69,18 @@ uint32_t EEPROMClass::ReadOptionBytes()
 
 void EEPROMClass::begin(void)
 {
+#if !defined(CH32V00x) && !defined(CH32VM00X)
+  if (!eepromFree()) {
+    _size = 0;    // the sketch reaches the EEPROM page
+    return;
+  }
+  _size = EEPROM_SIZE;
+  if (!_data) {
+    _data = new uint8_t[_size];
+    memcpy(_data, (const void *)eepromAddr(), _size);
+  }
+  _dirty = false;
+#else
   _size = 26;   // Option bytes available on CH32V003: 64 - 16 = 48; 48/2=24, 2+24=26
 
   // Allocate data buffer and copy the current content from storage
@@ -61,6 +98,7 @@ void EEPROMClass::begin(void)
       _data[i]=(uint8_t)ob16p[OB_AVAIL_DATA_START+(i-2)];
   }
   _dirty = false;
+#endif
 }
 
 
@@ -94,7 +132,64 @@ void EEPROMClass::erase(void) {
 
 
 bool EEPROMClass::commit()
-{ // Write the _data array to the available area for option bytes
+{
+#if !defined(CH32V00x) && !defined(CH32VM00X)
+  if (!_dirty)
+    return(true);
+  if (!_data || !_size)
+    return(false);
+  uint32_t addr = eepromAddr();
+  bool ok = true;
+#if defined(CH32X035) || defined(CH32L10x)
+  // no half-word programming on these: write 256-byte fast pages
+  FLASH_Unlock_Fast();
+  for (uint32_t p = 0; p < EEPROM_SIZE; p += 256) {
+    FLASH_ErasePage_Fast(addr + p);
+    FLASH_BufReset();
+    for (uint32_t i = 0; i < 256; i += 4) {
+      uint32_t w;
+      memcpy(&w, _data + p + i, 4);
+      FLASH_BufLoad(addr + p + i, w);
+    }
+    FLASH_ProgramPage_Fast(addr + p);
+  }
+  FLASH_Lock_Fast();
+#elif defined(CH32V20x) || defined(CH32V30x)
+  // fast pages: the standard 4 KB erase outlasts the SDK's timeout at 144 MHz and stops half done.
+  // RM 32.1 note 2: above 120 MHz, HCLK is halved while the flash is erased or written.
+  uint32_t cfgr0 = RCC->CFGR0;
+  bool halve = SystemCoreClock > 120000000;
+  if (halve) {
+    Serial.flush();     // the UART clock halves too
+    noInterrupts();
+    RCC->CFGR0 = (cfgr0 & ~RCC_HPRE) | RCC_HPRE_DIV2;
+  }
+  FLASH_Unlock_Fast();
+  for (uint32_t p = 0; p < EEPROM_SIZE; p += 256) {
+    FLASH_ErasePage_Fast(addr + p);
+    FLASH_ProgramPage_Fast(addr + p, (uint32_t *)(_data + p));
+  }
+  FLASH_Lock_Fast();
+  if (halve) {
+    RCC->CFGR0 = cfgr0;
+    interrupts();
+  }
+#else
+  FLASH_Unlock();
+  FLASH_ClearFlag(FLASH_FLAG_EOP | FLASH_FLAG_WRPRTERR);
+  ok = FLASH_ErasePage(FLASH_BASE + (uint32_t)__FLASH_SIZE - EEPROM_PAGE) == FLASH_COMPLETE;
+  for (uint32_t i = 0; ok && i < EEPROM_SIZE; i += 2) {
+    uint16_t hw = _data[i] | (_data[i + 1] << 8);
+    if (hw != 0xFFFF)
+      ok = FLASH_ProgramHalfWord(addr + i, hw) == FLASH_COMPLETE;
+  }
+  FLASH_Lock();
+#endif
+  ok = ok && memcmp(_data, (const void *)addr, _size) == 0;
+  if (ok)
+    _dirty = false;
+  return(ok);
+#else // Write the _data array to the available area for option bytes
   // Based on example code https://github.com/cnlohr/ch32v003fun/tree/master/examples/optiondata by @cnlohr
   if(!_dirty)
     return(true);
@@ -153,6 +248,7 @@ bool EEPROMClass::commit()
   FLASH->CTLR &= CR_OPTPG_Reset;			// Disable programming mode
   FLASH->CTLR|=CR_LOCK_Set;				// Lock flash memories again
   return(true);
+#endif
 }
 
 bool EEPROMClass::end() {
