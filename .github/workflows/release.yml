@@ -23,6 +23,18 @@ jobs:
           submodules: recursive
           path: ${{ env.NAME }}
 
+      - name: Write the release notes
+        env:
+          BODY: ${{ github.event.release.body }}
+        run: |
+          # left empty when published: fill it with GitHub's list of merged PRs since the last release
+          [ -z "${BODY//[[:space:]]/}" ] || exit 0
+          PREV=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq '.[] | select(.prerelease | not) | select(.draft | not) | .tag_name' | grep -vx "$TAG" | head -1)
+          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$TAG" \
+            ${PREV:+-f previous_tag_name="$PREV"} --jq .body > notes.md
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
+
       - name: Attach the Boards Manager archive
         run: |
           zip -qrXy "$NAME.zip" "$NAME" -x '*/.git' '*/.git/*'
