@@ -416,14 +416,15 @@ static uint8_t loadingDots(bool chargerPresent) {
 
 static void drawTopBar(bool chargerPresent) {
   char text[32];
-  const uint8_t dots = loadingDots(chargerPresent);   // "%.*s" prints that many of the "..." characters
+  // The last 0..3 characters of "...". (Not "%.*s": WCH's libprintf doesn't support it.)
+  const char *dots = &"..."[3 - loadingDots(chargerPresent)];
 
   if (USBPD.isReady()) {
     const unsigned mv = voltsToMv(USBPD.getVoltage());
-    snprintf(text, sizeof(text), "%u.%02uV %s%.*s", mv / 1000, (mv % 1000) / 10, statusText(), dots, "...");
+    snprintf(text, sizeof(text), "%u.%02uV %s%s", mv / 1000, (mv % 1000) / 10, statusText(), dots);
   } else {
-    snprintf(text, sizeof(text), "--.--V %s%.*s",
-             chargerPresent ? statusText() : "waiting for caps", dots, "...");
+    snprintf(text, sizeof(text), "--.--V %s%s",
+             chargerPresent ? statusText() : "waiting for caps", dots);
   }
   display.drawStr(0, 7, text);
   if (choiceNeedsSaving) display.drawBox(123, 2, 4, 4);   // "not saved yet" marker
