@@ -28,6 +28,11 @@ amperes. A `true` return means the arguments were accepted, not that power is
 available. Use `getStatus()` and `isReady()` to monitor negotiation. The
 driver retries the last request when new source capabilities arrive.
 
+A source expects an answer to its capabilities and resets the port (dropping
+VBUS) without one. When no request can be met, or none has been made yet, the
+driver therefore asks for the first option (5 V). `isReady()` stays `false` and
+`getStatus()` keeps reporting why, or `USBPD_IDLE` without a request.
+
 `begin()` starts the driver without requesting power. `hasCapabilities()`,
 `getCapabilityCount()` and `getCapability()` enumerate the source's advertised
 options; indices are zero-based. `requestCapability()` requests a specific
@@ -88,7 +93,9 @@ void loop() {
 
 Complete sketches are in the [examples directory](examples/):
 [SimplePowerDelivery](examples/SimplePowerDelivery/SimplePowerDelivery.ino),
-[ListPowerDelivery](examples/ListPowerDelivery/ListPowerDelivery.ino), and
+[ListPowerDelivery](examples/ListPowerDelivery/ListPowerDelivery.ino),
+[AdvancedPowerDeliveryDisplay](examples/AdvancedPowerDeliveryDisplay/AdvancedPowerDeliveryDisplay.ino)
+(needs the U8g2 library and an SSD1306 OLED), and
 [usbpd_sink_request_voltage](examples/usbpd_sink_request_voltage/usbpd_sink_request_voltage.ino).
 
 ---
@@ -132,6 +139,16 @@ an option, and use `getCapability()` to inspect it.
 
 The method returns `true` when the request is accepted, not when the source has
 granted it. Check `getStatus()` or `isReady()` for the negotiation result.
+
+### `USBPD.requestProgrammableVoltage(index, voltage, current)` [[_example_]](examples/AdvancedPowerDeliveryDisplay/AdvancedPowerDeliveryDisplay.ino)
+
+Requests a voltage in volts from the programmable (PPS) option at a zero-based
+index, with a minimum current in amperes. The voltage is rounded down to 20 mV.
+It may be called again while active to move the voltage. A voltage outside the
+option's range results in `USBPD_VOLTAGE_UNAVAILABLE`.
+
+The method returns `false` only for invalid values. Check `getStatus()` or
+`isReady()` for the negotiation result.
 
 ### `USBPD.isReady()`
 
