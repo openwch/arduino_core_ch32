@@ -176,6 +176,62 @@
               "version": "2.0.0"
             }
           ]
+        },
+        {
+          "name": "CH32 MCU EVT Boards",
+          "architecture": "ch32v",
+          "version": "1.0.8-dev.4",
+          "category": "Contributed",
+          "help": {
+            "online": "https://github.com/openwch/arduino_core_ch32/releases/tag/dev-1.0.8-dev.4"
+          },
+          "url": "https://github.com/openwch/arduino_core_ch32/releases/download/dev-1.0.8-dev.4/arduino_core_ch32-1.0.8-dev.4.zip",
+          "archiveFileName": "arduino_core_ch32-1.0.8-dev.4.zip",
+          "checksum": "SHA-256:0CB3AA1971CFA24F45036C94ED2C6AFFD9F8727BFD4F9B0EE3676AEC79CDCE88",
+          "size": "2423544",
+          "boards": [
+            {
+              "name": "CH32V00x"
+            },
+            {
+              "name": "CH32VM00X"
+            },
+            {
+              "name": "CH32X035"
+            },
+            {
+              "name": "CH32V10x"
+            },
+            {
+              "name": "CH32V20x"
+            },
+            {
+              "name": "CH32V30x"
+            },
+            {
+              "name": "CH32L10x"
+            },
+            {
+              "name": "CH32V4x7"
+            }
+          ],
+          "toolsDependencies": [
+            {
+              "packager": "WCH",
+              "name": "riscv-wch-gcc",
+              "version": "15.2.0"
+            },
+            {
+              "packager": "WCH",
+              "name": "openocd-wch",
+              "version": "2.12.0"
+            },
+            {
+              "packager": "WCH",
+              "name": "beforeinstall",
+              "version": "2.0.0"
+            }
+          ]
         }
       ],
       "tools": [
