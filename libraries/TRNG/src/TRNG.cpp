@@ -1,3 +1,20 @@
+/********************************** (C) COPYRIGHT *******************************
+* File Name          : main.c
+* Author             : WCH
+* Version            : V1.0.0
+* Date               : 2025/12/01
+* Description        : Main program body.
+*********************************************************************************
+* Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
+* Attention: This software (modified or not) and binary are used for
+* microcontroller manufactured by Nanjing Qinheng Microelectronics.
+*******************************************************************************/
+
+/*
+  TRNG library, based on the RNG example of the CH32V407 EVT (header above).
+  Modified 18 November 2026 by medtty: made it an Arduino library for the V30x and V4x7
+*/
+
 #include "TRNG.h"
 
 TRNGClass TRNG;

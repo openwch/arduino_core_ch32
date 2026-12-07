@@ -8,6 +8,7 @@
   After changing a value the commit() method is used to write flash.
 
   Ported by Maxint R&D to CH32, based on multiple sources.
+  Modified 1 December 2026 by medtty: last flash page on all but the V00x/VM00X (#213)
   Tested on CH32V003 using Arduino IDE 2.3.2 and OpenWCH core 1.0.4. 
   Includes code from Option Data example of CH32V003fun by CNLOHR.
   Arduino original copyright (c) 2006 David A. Mellis.  All right reserved.

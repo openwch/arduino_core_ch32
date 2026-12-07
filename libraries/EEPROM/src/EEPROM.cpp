@@ -2,6 +2,8 @@
   EEPROM - Enables reading and writing to non-volatile storage in the processor.
   
   Ported by Maxint R&D to CH32, based on multiple sources, see EEPROM.h.
+  Modified 1 December 2026 by medtty: last flash page on all but the V00x/VM00X (#213)
+  Modified 7 December 2026 by medtty: fast flash erase on the V4x7 (#213)
 
   From the CH32V004 Data Sheet:
    "Built-in 1920 bytes of system storage (System FLASH) for system bootloader storage (factory-cured

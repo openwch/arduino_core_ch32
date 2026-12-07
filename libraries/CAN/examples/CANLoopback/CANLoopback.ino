@@ -1,5 +1,6 @@
 // Sends a frame every second in loopback mode and prints what comes back.
 // Loopback needs no transceiver and no bus: the frame goes from TX to RX inside the chip.
+// Created 18 November 2026 by medtty
 #include <CAN.h>
 
 void setup() {

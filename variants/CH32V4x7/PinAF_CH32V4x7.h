@@ -27,6 +27,8 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  *******************************************************************************
  Modified 22 July 2023 by TempersLee
+ Modified 13 November 2026 by medtty (for the CH32V4x7)
+ Modified 7 December 2026 by medtty (USART remaps)
  */
 
 #ifndef _PINAF_CH32V4X7_H_
@@ -49,6 +51,18 @@ enum {
   AFIO_Remap_I2C1_DISABLE,    /* I2C1 SCL/SDA -> PB6/PB7 */
   AFIO_Remap_SPI3_ENABLE,     /* SPI3 -> PA4/PC10/PC11/PC12 */
   AFIO_Remap_SPI3_DISABLE,    /* SPI3 -> PA15/PB3/PB4/PB5 */
+  AFIO_Remap_USART1_PB6,              /* USART1 TX/RX -> PB6/PB7 */
+  AFIO_Remap_USART1_PB15,             /* USART1 TX/RX -> PB15/PA8 */
+  AFIO_Remap_USART2_PD5,              /* USART2 TX/RX -> PD5/PD6 */
+  AFIO_Remap_USART3_PD8,              /* USART3 TX/RX -> PD8/PD9 */
+  AFIO_Remap_USART4_PB0,              /* USART4 TX/RX -> PB0/PB1 */
+  AFIO_Remap_USART5_PB4,              /* USART5 TX/RX -> PB4/PB5 */
+  AFIO_Remap_USART5_PE8,              /* USART5 TX/RX -> PE8/PE9 */
+  AFIO_Remap_USART6_PB8,              /* USART6 TX/RX -> PB8/PB9 */
+  AFIO_Remap_USART6_PE10,             /* USART6 TX/RX -> PE10/PE11 */
+  AFIO_Remap_USART9_PA4,              /* USART9 TX/RX -> PA4/PA5 */
+  AFIO_Remap_USART9_PE3,              /* USART9 TX/RX -> PE3/PE4 */
+  AFIO_Remap_USART10_PD11,            /* USART10 TX/RX -> PD11/PD12 */
 };
 
 static inline void pinV32_DisconnectDebug(PinName pin)
@@ -73,6 +87,42 @@ static inline void pin_SetV32AFPin(uint32_t afnum)
       break;
     case AFIO_Remap_SPI3_DISABLE:
       GPIO_PinRemapConfig(GPIO_Remap_SPI3, DISABLE);
+      break;
+    case AFIO_Remap_USART1_PB6:
+      GPIO_PinRemapConfig(GPIO_PartialRemap1_USART1, ENABLE);
+      break;
+    case AFIO_Remap_USART1_PB15:
+      GPIO_PinRemapConfig(GPIO_PartialRemap2_USART1, ENABLE);
+      break;
+    case AFIO_Remap_USART2_PD5:
+      GPIO_PinRemapConfig(GPIO_Remap_USART2, ENABLE);
+      break;
+    case AFIO_Remap_USART3_PD8:
+      GPIO_PinRemapConfig(GPIO_FullRemap_USART3, ENABLE);
+      break;
+    case AFIO_Remap_USART4_PB0:
+      GPIO_PinRemapConfig(GPIO_PartialRemap_USART4, ENABLE);
+      break;
+    case AFIO_Remap_USART5_PB4:
+      GPIO_PinRemapConfig(GPIO_PartialRemap_USART5, ENABLE);
+      break;
+    case AFIO_Remap_USART5_PE8:
+      GPIO_PinRemapConfig(GPIO_FullRemap_USART5, ENABLE);
+      break;
+    case AFIO_Remap_USART6_PB8:
+      GPIO_PinRemapConfig(GPIO_PartialRemap_USART6, ENABLE);
+      break;
+    case AFIO_Remap_USART6_PE10:
+      GPIO_PinRemapConfig(GPIO_FullRemap_USART6, ENABLE);
+      break;
+    case AFIO_Remap_USART9_PA4:
+      GPIO_PinRemapConfig(GPIO_PartialRemap_USART9, ENABLE);
+      break;
+    case AFIO_Remap_USART9_PE3:
+      GPIO_PinRemapConfig(GPIO_FullRemap_USART9, ENABLE);
+      break;
+    case AFIO_Remap_USART10_PD11:
+      GPIO_PinRemapConfig(GPIO_FullRemap_USART10, ENABLE);
       break;
     default:
     case AFIO_NONE:

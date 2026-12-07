@@ -1,4 +1,5 @@
 // Prints a random number from the hardware RNG and a dice roll every second.
+// Created 18 November 2026 by medtty
 #include <TRNG.h>
 
 void setup() {
