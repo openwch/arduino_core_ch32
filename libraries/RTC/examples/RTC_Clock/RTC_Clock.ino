@@ -1,8 +1,9 @@
 // Sets the date and time once, then prints them every second, with an alarm 10 s later.
 // Press reset: the time keeps running (the RTC lives in the backup domain). Serial Monitor at 115200.
 // For the CH32V10x, V20x, V30x, L10x and V4x7.
+// Created 1 December 2026 by medtty
 
-#include <CH32RTC.h>
+#include <RTC.h>
 
 volatile bool alarmFired = false;
 

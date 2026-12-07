@@ -1,5 +1,6 @@
 // Sweeps a servo from 0 to 180 degrees and back.
 // Servo signal wire to pin D2 (change servoPin for your board), power and ground to the servo supply.
+// Created 1 December 2026 by medtty
 
 #include <Servo.h>
 

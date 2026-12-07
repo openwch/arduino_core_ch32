@@ -1,5 +1,6 @@
 // Starts the watchdog with a 2 s timeout and feeds it for 5 s, then stops feeding it:
 // the chip resets and prints that the watchdog did it. Serial Monitor at 115200.
+// Created 1 December 2026 by medtty
 
 #include <IWatchdog.h>
 

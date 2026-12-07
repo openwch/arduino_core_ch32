@@ -9,6 +9,7 @@
  *                        opensource.org/licenses/BSD-3-Clause
  *
  *******************************************************************************
+ * Modified 27 November 2026 by medtty (USART1 remap on PB15/PA8, #82)
  */
 
 #include "Arduino.h"

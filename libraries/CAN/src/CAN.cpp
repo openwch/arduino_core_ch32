@@ -1,3 +1,20 @@
+/********************************** (C) COPYRIGHT *******************************
+* File Name          : main.c
+* Author             : WCH
+* Version            : V1.0.1
+* Date               : 2026/06/30
+* Description        : Main program body.
+*********************************************************************************
+* Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
+* Attention: This software (modified or not) and binary are used for
+* microcontroller manufactured by Nanjing Qinheng Microelectronics.
+*******************************************************************************/
+
+/*
+  CAN library, based on the CAN TestMode example of the CH32V407 EVT (header above).
+  Modified 18 November 2026 by medtty: made it an Arduino library for the V30x and V4x7
+*/
+
 #include "CAN.h"
 
 CANClass CAN;

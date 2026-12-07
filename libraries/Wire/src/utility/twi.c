@@ -35,6 +35,7 @@
   *
   ******************************************************************************
   Modified 6 june 2023 by Temperslee to support wch's risc-v chips
+  Modified 27 November 2026 by medtty to declare GetTick (#57)
   */
 #include "core_debug.h"
 #include "utility/twi.h"

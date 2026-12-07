@@ -1,20 +1,41 @@
-#include "CH32RTC.h"
+/********************************** (C) COPYRIGHT *******************************
+* File Name          : main.c
+* Author             : WCH
+* Version            : V1.0.0
+* Date               : 2025/12/01
+* Description        : Main program body.
+*********************************************************************************
+* Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
+* Attention: This software (modified or not) and binary are used for
+* microcontroller manufactured by Nanjing Qinheng Microelectronics.
+*******************************************************************************/
 
-#if defined(CH32V4x7)
+/*
+  RTC library, based on the RTC_Calendar example of the CH32V407 EVT (header above).
+  Modified 1 December 2026 by medtty: made it an Arduino library for every series with an RTC
+  Modified 7 December 2026 by medtty: fixed the L10x build
+*/
+
+#include "RTC.h"
+
+// the V4x7 and L10x SDKs call the APB1 bus PB1
+#if defined(CH32V4x7) || defined(CH32L10x)
 #define RTC_DOMAIN_CLOCKS (RCC_PB1Periph_PWR | RCC_PB1Periph_BKP)
+#define RTC_DOMAIN_CLOCK_CMD RCC_PB1PeriphClockCmd
 #else
 #define RTC_DOMAIN_CLOCKS (RCC_APB1Periph_PWR | RCC_APB1Periph_BKP)
+#define RTC_DOMAIN_CLOCK_CMD RCC_APB1PeriphClockCmd
 #endif
 
 #define RTC_MAGIC   0xA5C3      // BKP_DR1: the RTC was set up by begin()
 #define RTC_LSI_HZ  40000
 
-CH32RTC Rtc;
+RTCClass Rtc;
 static void (*alarmCallback)(void) = nullptr;
 
-bool CH32RTC::begin(bool useLSE)
+bool RTCClass::begin(bool useLSE)
 {
-  RCC_APB1PeriphClockCmd(RTC_DOMAIN_CLOCKS, ENABLE);
+  RTC_DOMAIN_CLOCK_CMD(RTC_DOMAIN_CLOCKS, ENABLE);
   PWR_BackupAccessCmd(ENABLE);
 
   if (BKP_ReadBackupRegister(BKP_DR1) == RTC_MAGIC) {
@@ -53,19 +74,19 @@ bool CH32RTC::begin(bool useLSE)
   return true;
 }
 
-void CH32RTC::setEpoch(uint32_t seconds)
+void RTCClass::setEpoch(uint32_t seconds)
 {
   RTC_WaitForLastTask();
   RTC_SetCounter(seconds);
   RTC_WaitForLastTask();
 }
 
-uint32_t CH32RTC::getEpoch(void)
+uint32_t RTCClass::getEpoch(void)
 {
   return RTC_GetCounter();
 }
 
-void CH32RTC::setTime(int year, int month, int day, int hour, int minute, int second)
+void RTCClass::setTime(int year, int month, int day, int hour, int minute, int second)
 {
   struct tm t = {};
   t.tm_year = year - 1900;
@@ -77,13 +98,13 @@ void CH32RTC::setTime(int year, int month, int day, int hour, int minute, int se
   setEpoch((uint32_t)mktime(&t));    // no TZ set: mktime works in UTC
 }
 
-void CH32RTC::getTime(struct tm *t)
+void RTCClass::getTime(struct tm *t)
 {
   time_t now = getEpoch();
   gmtime_r(&now, t);
 }
 
-void CH32RTC::setAlarmEpoch(uint32_t seconds, void (*callback)(void))
+void RTCClass::setAlarmEpoch(uint32_t seconds, void (*callback)(void))
 {
   alarmCallback = callback;
   RTC_WaitForLastTask();
@@ -95,7 +116,7 @@ void CH32RTC::setAlarmEpoch(uint32_t seconds, void (*callback)(void))
   NVIC_EnableIRQ(RTC_IRQn);
 }
 
-void CH32RTC::detachAlarm(void)
+void RTCClass::detachAlarm(void)
 {
   RTC_ITConfig(RTC_IT_ALR, DISABLE);
   RTC_WaitForLastTask();

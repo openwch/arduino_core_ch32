@@ -1,8 +1,28 @@
 /*
+  Copyright (c) 2017 Arduino LLC. All right reserved.
+
+  This library is free software; you can redistribute it and/or
+  modify it under the terms of the GNU Lesser General Public
+  License as published by the Free Software Foundation; either
+  version 2.1 of the License, or (at your option) any later version.
+
+  This library is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+  Lesser General Public License for more details.
+
+  You should have received a copy of the GNU Lesser General Public
+  License along with this library; if not, write to the Free Software
+  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+*/
+
+/*
   Servo library for CH32, based on the STM32duino Servo library (LGPL 2.1).
 
   TIMER_SERVO counts in microseconds. Each overflow ends the pulse of one servo and starts the next one;
   after the last servo the timer waits for the rest of the 20 ms frame.
+
+  Modified 1 December 2026 by medtty: ported to CH32 (#139)
 */
 
 #include <Arduino.h>

@@ -1,6 +1,21 @@
+/********************************** (C) COPYRIGHT *******************************
+* File Name          : main.c
+* Author             : WCH
+* Version            : V1.0.0
+* Date               : 2025/12/01
+* Description        : Main program body.
+*********************************************************************************
+* Copyright (c) 2021 Nanjing Qinheng Microelectronics Co., Ltd.
+* Attention: This software (modified or not) and binary are used for
+* microcontroller manufactured by Nanjing Qinheng Microelectronics.
+*******************************************************************************/
+
 /*
   IWatchdog: the independent watchdog (IWDG). If the sketch doesn't call reload() within the timeout,
   the chip resets. Same API as the STM32duino IWatchdog library.
+
+  Based on the IWDG example of the CH32V407 EVT (header above).
+  Modified 1 December 2026 by medtty: made it an Arduino library for every series
 */
 
 #ifndef IWatchdog_h

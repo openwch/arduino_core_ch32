@@ -22,6 +22,7 @@
   Modified 3  December 2013 by Matthijs Kooijman
   Modified 1 may 2023 by TempersLee
   Modified 8 September 2025 by Jobit Joseph (Universal CH32 RX Buffer Support)
+  Modified 7 December 2026 by medtty (RX on USART5-10 of the V4x7)
 */
 
 #include <stdio.h>
@@ -34,7 +35,11 @@
 // RX ring buffers: rx_owner[] holds the HardwareSerial object that opened each
 // UART (set in begin()); the UART's RX interrupt stores the byte in its buffer.
 // UART4/5 exist on the V10x but have no interrupt vector there.
+#if defined(USART10_BASE)
+static HardwareSerial *rx_owner[10];
+#else
 static HardwareSerial *rx_owner[8];
+#endif
 
 static int rx_index(USART_TypeDef *uart, IRQn_Type *irq)
 {
@@ -64,6 +69,14 @@ static int rx_index(USART_TypeDef *uart, IRQn_Type *irq)
 #endif
 #if defined(UART8_BASE)
   if (uart == UART8) { *irq = UART8_IRQn; return 7; }
+#endif
+#if defined(USART5_BASE)
+  if (uart == USART5) { *irq = USART5_IRQn; return 4; }
+  if (uart == USART6) { *irq = USART6_IRQn; return 5; }
+  if (uart == USART7) { *irq = USART7_IRQn; return 6; }
+  if (uart == USART8) { *irq = USART8_IRQn; return 7; }
+  if (uart == USART9) { *irq = USART9_IRQn; return 8; }
+  if (uart == USART10) { *irq = USART10_IRQn; return 9; }
 #endif
   return -1;
 }
@@ -129,6 +142,14 @@ CH32_UART_RX_IRQ(UART7_IRQHandler, UART7, 6)
 #endif
 #if defined(UART8_BASE)
 CH32_UART_RX_IRQ(UART8_IRQHandler, UART8, 7)
+#endif
+#if defined(USART5_BASE)
+CH32_UART_RX_IRQ(USART5_IRQHandler, USART5, 4)
+CH32_UART_RX_IRQ(USART6_IRQHandler, USART6, 5)
+CH32_UART_RX_IRQ(USART7_IRQHandler, USART7, 6)
+CH32_UART_RX_IRQ(USART8_IRQHandler, USART8, 7)
+CH32_UART_RX_IRQ(USART9_IRQHandler, USART9, 8)
+CH32_UART_RX_IRQ(USART10_IRQHandler, USART10, 9)
 #endif
 
 #ifdef __cplusplus
