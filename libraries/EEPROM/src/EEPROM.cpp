@@ -174,6 +174,10 @@ bool EEPROMClass::commit()
     RCC->CFGR0 = cfgr0;
     interrupts();
   }
+#elif defined(CH32V4x7)
+  // the standard page erase leaves the page as it was here; the SDK's fast-mode erase and write work
+  ok = FLASH_ROM_ERASE(FLASH_BASE + (uint32_t)__FLASH_SIZE - EEPROM_PAGE, EEPROM_PAGE) == FLASH_COMPLETE &&
+       FLASH_ROM_WRITE(addr, (uint32_t *)_data, EEPROM_SIZE) == FLASH_COMPLETE;
 #else
   FLASH_Unlock();
   FLASH_ClearFlag(FLASH_FLAG_EOP | FLASH_FLAG_WRPRTERR);
