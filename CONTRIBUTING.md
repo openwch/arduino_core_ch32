@@ -48,6 +48,7 @@ A new board of a supported chip only needs a variant; a new chip of a supported 
 
 1. **Variant**: copy the closest folder in `variants/<series>/` to `variants/<series>/<NAME>/` and adjust:
    - `variant_<NAME>.h`: pin numbers, `NUM_DIGITAL_PINS`, `NUM_ANALOG_INPUTS`, the `*_MODULE_ENABLED` switches, the default `Serial`, `Wire` and `SPI` pins, `LED_BUILTIN`
+   - `USER_BTN` and `USER_BTN_RESET`: on a board without NRST, the RESET key (a GPIO) restarts the sketch - a tap resets on the release, a hold of `USER_BTN_HOLD_MS` resets with the key still down (a bootloader that reads its key at startup, such as TinyUF2, then stays in DFU mode). See `cores/arduino/ch32/user_btn_reset.c`.
    - `variant_<NAME>.cpp`: `digitalPin[]` and `analogInputPin[]`
    - `PeripheralPins.c`: which pins can be ADC, PWM (timer channel), UART, I2C and SPI pins
 2. **boards.txt**: a `menu.pnum` entry under the series, with `upload.maximum_size` and `upload.maximum_data_size` matching the chip's flash and RAM, `build.variant`, `build.march` (as the other chips of the series) and, if the memory differs, `build.ldscript`. Keep `tools/makeboards.py` in step if you use it.
