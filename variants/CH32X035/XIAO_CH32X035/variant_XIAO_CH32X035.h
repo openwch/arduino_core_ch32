@@ -85,6 +85,14 @@
   #define USER_BTN              PB12
 #endif
 
+// K1 is the board's RESET key: the X035 has no NRST pin, so the core makes the
+// key reset the sketch - a tap restarts it on release, a hold of USER_BTN_HOLD_MS
+// reboots into the TinyUF2 bootloader. Tools > Reset button > None turns it off.
+#define USER_BTN_RESET
+#ifndef USER_BTN_HOLD_MS
+  #define USER_BTN_HOLD_MS      2000
+#endif
+
 // RGB LED data-in
 #ifndef PIN_NEOPIXEL
   #define PIN_NEOPIXEL          PB8

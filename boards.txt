@@ -12,6 +12,7 @@ menu.dbg=Debug symbols and core logs
 menu.rtlib=C Runtime Library
 menu.upload_method=Upload method
 menu.flash=Flash layout
+menu.resetbtn=Reset button
 
 
 
@@ -378,6 +379,13 @@ XIAO_CH32X035.menu.upload_method.ispMethod=WCH-ISP
 XIAO_CH32X035.menu.upload_method.ispMethod.upload.protocol=
 XIAO_CH32X035.menu.upload_method.ispMethod.upload.options=
 XIAO_CH32X035.menu.upload_method.ispMethod.upload.tool=wchisp
+
+# The RESET key (K1) is a plain GPIO on the X035: by default a tap restarts
+# the sketch (on release) and a 2 s hold reboots into the bootloader. None
+# leaves the key to the sketch.
+XIAO_CH32X035.menu.resetbtn.soft=Soft reset (default)
+XIAO_CH32X035.menu.resetbtn.none=None
+XIAO_CH32X035.menu.resetbtn.none.build.extra_flags=-DNO_USER_BTN_RESET
 
 
 # Clock Select
