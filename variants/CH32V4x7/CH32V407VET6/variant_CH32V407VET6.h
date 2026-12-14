@@ -9,6 +9,7 @@
  *                        opensource.org/licenses/BSD-3-Clause
  *
  *******************************************************************************
+ * Modified 14 December 2026 by medtty (internal temperature and Vref for analogRead)
  */
 #pragma once
 
@@ -110,6 +111,10 @@
 
 // analogRead() is 12-bit (0-4095), analogWrite() is 8-bit (0-255) at 1 kHz
 #define ADC_RESOLUTION          12
+
+// analogRead(ATEMP) and analogRead(AVREF) read the internal temperature sensor and Vrefint
+#define ADC_CHANNEL_TEMPSENSOR  ADC_Channel_TempSensor
+#define ADC_CHANNEL_VREFINT     ADC_Channel_Vrefint
 #define PWM_RESOLUTION          8
 #define PWM_FREQUENCY           1000
 
