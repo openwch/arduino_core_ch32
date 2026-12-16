@@ -9,6 +9,7 @@
  *                        opensource.org/licenses/BSD-3-Clause
  *
  *******************************************************************************
+ * Modified 14 December 2026 by medtty (internal temperature and Vref on the CH32V4x7)
  */
 #include "analog.h"
 #include "ch32yyxx_adc.h"
@@ -696,6 +697,10 @@ uint16_t adc_read_value(PinName pin, uint32_t resolution)
   while(ADC_GetResetCalibrationStatus(padc));
   ADC_StartCalibration(padc);
   while(ADC_GetCalibrationStatus(padc));
+  if ((pin & PADC_BASE) && (pin < ANA_START)) {
+    ADC_TempSensorVrefintCmd(ENABLE);   /* as in the EVT Internal_Temperature example */
+    for (volatile uint32_t i = 0; i < 4000; i++);   /* sensor start-up, at least 10 us */
+  }
 #endif
 
   /*##-3- Start the conversion process ####################*/

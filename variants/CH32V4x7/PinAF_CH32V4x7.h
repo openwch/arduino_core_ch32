@@ -29,6 +29,7 @@
  Modified 22 July 2023 by TempersLee
  Modified 13 November 2026 by medtty (for the CH32V4x7)
  Modified 7 December 2026 by medtty (USART remaps)
+ Modified 14 December 2026 by medtty (TIM1-4 remaps)
  */
 
 #ifndef _PINAF_CH32V4X7_H_
@@ -63,6 +64,14 @@ enum {
   AFIO_Remap_USART9_PA4,              /* USART9 TX/RX -> PA4/PA5 */
   AFIO_Remap_USART9_PE3,              /* USART9 TX/RX -> PE3/PE4 */
   AFIO_Remap_USART10_PD11,            /* USART10 TX/RX -> PD11/PD12 */
+  AFIO_Remap_TIM1_DISABLE,            /* TIM1 CH1-4 -> PA8-PA11, CH1N-3N -> PB13-PB15 */
+  AFIO_FullRemap_TIM1_ENABLE,         /* TIM1 CH1/CH2 -> PE9/PE11, CH1N-3N -> PE8/PE10/PE12 */
+  AFIO_Remap_TIM2_DISABLE,            /* TIM2 CH1-4 -> PA0-PA3 */
+  AFIO_FullRemap_TIM2_ENABLE,         /* TIM2 CH1-4 -> PA15/PB3/PB10/PB11 */
+  AFIO_Remap_TIM3_DISABLE,            /* TIM3 CH1-4 -> PA6/PA7/PB0/PB1 */
+  AFIO_PartialRemap_TIM3_ENABLE,      /* TIM3 CH1/CH2 -> PB4/PB5 */
+  AFIO_Remap_TIM4_DISABLE,            /* TIM4 CH1-4 -> PB6-PB9 */
+  AFIO_Remap_TIM4_ENABLE,             /* TIM4 CH1-4 -> PD12-PD15 */
 };
 
 static inline void pinV32_DisconnectDebug(PinName pin)
@@ -123,6 +132,30 @@ static inline void pin_SetV32AFPin(uint32_t afnum)
       break;
     case AFIO_Remap_USART10_PD11:
       GPIO_PinRemapConfig(GPIO_FullRemap_USART10, ENABLE);
+      break;
+    case AFIO_Remap_TIM1_DISABLE:
+      GPIO_PinRemapConfig(GPIO_FullRemap_TIM1, DISABLE);
+      break;
+    case AFIO_FullRemap_TIM1_ENABLE:
+      GPIO_PinRemapConfig(GPIO_FullRemap_TIM1, ENABLE);
+      break;
+    case AFIO_Remap_TIM2_DISABLE:
+      GPIO_PinRemapConfig(GPIO_FullRemap_TIM2, DISABLE);
+      break;
+    case AFIO_FullRemap_TIM2_ENABLE:
+      GPIO_PinRemapConfig(GPIO_FullRemap_TIM2, ENABLE);
+      break;
+    case AFIO_Remap_TIM3_DISABLE:
+      GPIO_PinRemapConfig(GPIO_FullRemap_TIM3, DISABLE);
+      break;
+    case AFIO_PartialRemap_TIM3_ENABLE:
+      GPIO_PinRemapConfig(GPIO_PartialRemap_TIM3, ENABLE);
+      break;
+    case AFIO_Remap_TIM4_DISABLE:
+      GPIO_PinRemapConfig(GPIO_Remap_TIM4, DISABLE);
+      break;
+    case AFIO_Remap_TIM4_ENABLE:
+      GPIO_PinRemapConfig(GPIO_Remap_TIM4, ENABLE);
       break;
     default:
     case AFIO_NONE:
