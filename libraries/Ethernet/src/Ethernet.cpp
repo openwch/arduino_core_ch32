@@ -6,14 +6,22 @@
 
 #include "Ethernet.h"
 #include <string.h>
-#include "eth_driver.h"
+#include "EthernetSocket.h"
 
 extern "C" volatile uint32_t LocalTime;
 
 EthernetClass Ethernet;
 
-// Socket events the stack reported (SINT_STAT_*), kept for EthernetClient/Server/UDP.
-volatile uint8_t ethSocketInt[WCHNET_MAX_SOCKET_NUM];
+EthSock ethSock[WCHNET_MAX_SOCKET_NUM];
+__attribute__((aligned(4))) uint8_t ethRecvBuf[WCHNET_MAX_SOCKET_NUM][RECE_BUF_LEN];  // TCP/UDP receive buffers, one per socket
+
+uint16_t ethEphemeralPort()
+{
+  static uint16_t next = 0;
+  if (next < 49152 || next > 65000)
+    next = 49152 + (micros() % 8192);  // a different start after each reset
+  return next++;
+}
 
 extern "C" void ETH_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 extern "C" void ETH_IRQHandler(void)
@@ -73,7 +81,7 @@ int EthernetClass::begin(uint8_t *mac, unsigned long timeout)
     return 0;
   unsigned long start = millis();
   while (_dhcpState != 1 && millis() - start < timeout)
-    poll();
+    _poll();
   return _dhcpState == 1 ? 1 : 0;
 }
 
@@ -109,18 +117,29 @@ void EthernetClass::begin(uint8_t *mac, IPAddress ip, IPAddress dns, IPAddress g
   startLib(mac, a, g, m);
 }
 
-void EthernetClass::poll()
+void EthernetClass::_poll()
 {
   LocalTime = millis();  // the stack's clock (the EVT counts it in a TIM2 interrupt)
   WCHNET_MainTask();
-  if (WCHNET_QueryGlobalInt()) {
-    uint8_t st = WCHNET_GetGlobalInt();
-    if (st & GINT_STAT_SOCKET) {
-      for (uint8_t i = 0; i < WCHNET_MAX_SOCKET_NUM; i++) {
-        uint8_t s = WCHNET_GetSocketInt(i);
-        if (s)
-          ethSocketInt[i] |= s;
-      }
+  if (!WCHNET_QueryGlobalInt())
+    return;
+  uint8_t st = WCHNET_GetGlobalInt();
+  if (!(st & GINT_STAT_SOCKET))
+    return;
+  // socket events, handled like WCHNET_HandleSockInt() in the EVT's TCPClient/TCPServer
+  for (uint8_t i = 0; i < WCHNET_MAX_SOCKET_NUM; i++) {
+    uint8_t s = WCHNET_GetSocketInt(i);
+    if (!s)
+      continue;
+    EthSock &k = ethSock[i];
+    if (s & SINT_STAT_CONNECT) {
+      WCHNET_ModifyRecvBuf(i, (uint32_t)ethRecvBuf[i], RECE_BUF_LEN);
+      k.gen++;
+      k.state = (k.state == ETH_SOCK_CONNECTING) ? ETH_SOCK_OPEN : ETH_SOCK_INCOMING;
+    }
+    if (s & (SINT_STAT_DISCONNECT | SINT_STAT_TIM_OUT)) {
+      if (k.state == ETH_SOCK_CONNECTING || k.state == ETH_SOCK_OPEN || k.state == ETH_SOCK_INCOMING)
+        k.state = ETH_SOCK_CLOSED;
     }
   }
 }
@@ -129,7 +148,7 @@ int EthernetClass::maintain()
 {
   if (!_started)
     return 0;
-  poll();
+  _poll();
   if (_ipChanged) {
     _ipChanged = false;
     return 2;  // DHCP_CHECK_RENEW_OK, as in Arduino's library
@@ -141,7 +160,7 @@ EthernetLinkStatus EthernetClass::linkStatus()
 {
   if (!_started)
     return Unknown;
-  poll();
+  _poll();
   return (WCHNET_GetPHYStatus() & PHY_Linked_Status) ? LinkON : LinkOFF;
 }
 
@@ -154,6 +173,12 @@ IPAddress EthernetClass::localIP() { return IPAddress(_ip[0], _ip[1], _ip[2], _i
 IPAddress EthernetClass::subnetMask() { return IPAddress(_mask[0], _mask[1], _mask[2], _mask[3]); }
 IPAddress EthernetClass::gatewayIP() { return IPAddress(_gw[0], _gw[1], _gw[2], _gw[3]); }
 IPAddress EthernetClass::dnsServerIP() { return IPAddress(_dns[0], _dns[1], _dns[2], _dns[3]); }
+
+void EthernetClass::setDnsServerIP(const IPAddress dns)
+{
+  for (int i = 0; i < 4; i++)
+    _dns[i] = dns[i];
+}
 
 void EthernetClass::MACAddress(uint8_t *mac)
 {

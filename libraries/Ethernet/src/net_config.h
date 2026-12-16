@@ -12,7 +12,7 @@
 *******************************************************************************/
 
 /*
-  Modified 16 December 2026 by medtty: 4 TCP, 2 TCP listen and 3 UDP sockets for the Arduino Ethernet library
+  Modified 16 December 2026 by medtty: 4 TCP, 2 TCP listen and 4 UDP sockets (DHCP and DNS use one each) for the Arduino Ethernet library
 */
 
 #ifndef __NET_CONFIG_H__
@@ -27,7 +27,7 @@ extern "C" {
  */
 #define WCHNET_NUM_IPRAW              0  /* Number of IPRAW connections */
 
-#define WCHNET_NUM_UDP                3  /* The number of UDP connections */
+#define WCHNET_NUM_UDP                4  /* The number of UDP connections */
 
 #define WCHNET_NUM_TCP                4  /* Number of TCP connections */
 
