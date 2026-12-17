@@ -23,6 +23,7 @@ extern "C" {
 #endif
 
 void pre_init(void) ;
+void user_btn_reset_init(void) ;
 
 #ifdef __cplusplus
 }
