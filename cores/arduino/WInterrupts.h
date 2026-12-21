@@ -16,6 +16,10 @@
   Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 */
 
+/*
+  Modified 21 December 2026 by medtty (attachInterrupt(pin, isr, mode))
+*/
+
 #ifndef _WIRING_INTERRUPTS_
 #define _WIRING_INTERRUPTS_
 
@@ -26,5 +30,9 @@
 
 void attachInterrupt(uint32_t pin,GPIOMode_TypeDef io_mode, void (*callback)(void), EXTIMode_TypeDef it_mode, EXTITrigger_TypeDef trigger_mode);
 void detachInterrupt(uint32_t pin);
+
+// Short form: mode is RISING, FALLING or CHANGE (LOW/HIGH work as FALLING/RISING,
+// EXTI only detects edges). The pin keeps the pull-up/pull-down set by pinMode().
+void attachInterrupt(uint32_t pin, void (*callback)(void), uint32_t mode);
 
 #endif /* _WIRING_INTERRUPTS_ */
