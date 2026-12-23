@@ -28,14 +28,14 @@ const PinName digitalPin[] = {
   PC_18,  // D5,  SCL
   PB_10,  // D6,  TX
   PB_11,  // D7,  RX
-  PA_5,   // D8,  SCK
-  PA_6,   // D9,  MISO
-  PA_7,   // D10, MOSI
+  PA_5,   // D8,  A7, SCK
+  PA_6,   // D9,  A8, MISO
+  PA_7,   // D10, A9, MOSI
   PC_3,   // D11, A4
   PB_0,   // D12, A5
   PB_3,   // D13, SS (TP3)
   PB_4,   // D14 (TP4)
-  PB_1,   // D15 (TP9, bonded to PB5)
+  PB_1,   // D15, A10 (TP9, bonded to PB5)
   PB_6,   // D16 (TP10)
   PB_7,   // D17 (TP11)
   PA_4,   // D18, User LED (active LOW)
@@ -54,4 +54,8 @@ const uint32_t analogInputPin[] = {
   11,  // A4, PC3
   12,  // A5, PB0
   22,  // A6, PC0
+  8,   // A7, PA5
+  9,   // A8, PA6
+  10,  // A9, PA7
+  15,  // A10, PB1
 };
