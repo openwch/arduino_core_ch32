@@ -80,6 +80,20 @@ extern void analogWriteFrequency(uint32_t freq);
 
 extern void analogOutputInit(void) ;
 
+/*
+ * Modified 23 December 2026 by medtty (analogReadVoltage, analogReadTemperature)
+ *
+ * \brief Voltage on an analog pin in millivolts. Measured against the chip's internal reference
+ * (Vrefint, 1.2 V typical), so it stays right when the supply is not exactly 3.3 V.
+ */
+extern uint32_t analogReadVoltage(uint32_t ulPin);
+
+/*
+ * \brief Temperature of the chip in degrees C, from the internal sensor.
+ * Both functions need the variant's ATEMP and AVREF channels (V4x7 for now).
+ */
+extern int32_t analogReadTemperature(void);
+
 #ifdef __cplusplus
 }
 #endif

@@ -14,6 +14,8 @@
  You should have received a copy of the GNU Lesser General Public
  License along with this library; if not, write to the Free Software
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+
+ Modified 23 December 2026 by medtty (analogReadVoltage, analogReadTemperature)
  */
 
 #include "Arduino.h"
@@ -176,6 +178,25 @@ void analogWrite(uint32_t ulPin, uint32_t ulValue)
       }
   }
 }
+
+#if defined(ATEMP) && defined(AVREF)
+#define VREFINT_MV 1200  // typical value in the datasheet
+
+uint32_t analogReadVoltage(uint32_t ulPin)
+{
+  uint32_t ref = analogRead(AVREF);
+  if (ref == 0) {
+    return 0;
+  }
+  return (analogRead(ulPin) * VREFINT_MV + ref / 2) / ref;
+}
+
+int32_t analogReadTemperature(void)
+{
+  // as in the EVT example Internal_Temperature: sensor voltage in mV -> degrees C
+  return TempSensor_Volt_To_Temper((s32)analogReadVoltage(ATEMP));
+}
+#endif
 
 #ifdef __cplusplus
 }
