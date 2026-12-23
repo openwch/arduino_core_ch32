@@ -28,9 +28,9 @@
 
 /* XIAO silk name to chip pin:
  * D0/A0=PA0, D1/A1=PA1, D2/A2=PA2, D3/A3=PA3, D4/SDA=PC19, D5/SCL=PC18,
- * D6/TX=PB10, D7/RX=PB11, D8/SCK=PA5, D9/MISO=PA6, D10/MOSI=PA7,
- * D11/A4=PC3, D12/A5=PB0, D13/SS=PB3, D18=User LED, D19=RGB DIN,
- * D20=BAT_EN, D21=user button, D22/A6=battery sense */
+ * D6/TX=PB10, D7/RX=PB11, D8/A7/SCK=PA5, D9/A8/MISO=PA6, D10/A9/MOSI=PA7,
+ * D11/A4=PC3, D12/A5=PB0, D13/SS=PB3, D15/A10=PB1,
+ * D18=User LED, D19=RGB DIN, D20=BAT_EN, D21=user button, D22/A6=battery sense */
 
 /* Port name aliases, ordered by the digital pin number they resolve to */
 #define PA0                     PIN_A0  /* D0,  A0  */
@@ -41,14 +41,14 @@
 #define PC18                    5       /* D5,  SCL  */
 #define PB10                    6       /* D6,  TX   */
 #define PB11                    7       /* D7,  RX   */
-#define PA5                     8       /* D8,  SCK  */
-#define PA6                     9       /* D9,  MISO */
-#define PA7                     10      /* D10, MOSI */
+#define PA5                     PIN_A7  /* D8, A7, SCK */
+#define PA6                     PIN_A8  /* D9, A8, MISO */
+#define PA7                     PIN_A9  /* D10, A9, MOSI */
 #define PC3                     PIN_A4  /* D11, A4   */
 #define PB0                     PIN_A5  /* D12, A5   */
 #define PB3                     13      /* D13, SS   */
 #define PB4                     14      /* D14 (TP4) */
-#define PB1                     15      /* D15 (TP9, bonded to PB5) */
+#define PB1                     PIN_A10 /* D15, A10, TP9, bonded to PB5 */
 #define PB6                     16      /* D16 (TP10) */
 #define PB7                     17      /* D17 (TP11) */
 #define PA4                     18      /* D18, User LED (active LOW) */
@@ -72,7 +72,7 @@
 #define PC3_ALT1                (PC3  | ALT1)
 
 #define NUM_DIGITAL_PINS        23
-#define NUM_ANALOG_INPUTS       7
+#define NUM_ANALOG_INPUTS       11
 #define ADC_RESOLUTION          12
 
 // On-board LED pin number (driven from 3V3 through the LED: LOW = on)
