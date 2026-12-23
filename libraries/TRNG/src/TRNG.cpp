@@ -13,6 +13,7 @@
 /*
   TRNG library, based on the RNG example of the CH32V407 EVT (header above).
   Modified 18 November 2026 by medtty: made it an Arduino library for the V30x and V4x7
+  Modified 23 December 2026 by medtty: read() combines 32 raw numbers, skips zeros and restarts the RNG after a seed error
 */
 
 #include "TRNG.h"
@@ -40,15 +41,39 @@ void TRNGClass::end()
   rngClock(DISABLE);
 }
 
-uint32_t TRNGClass::read()
+// One number from the RNG, as it is. Measured on the V303, V307 and V407: slightly biased, and the same
+// numbers come back often, so read() mixes many (16 were still too few on the V407).
+static uint32_t rawNumber()
 {
   uint32_t t0 = millis();
-  while (RNG_GetFlagStatus(RNG_FLAG_DRDY) == RESET) {
-    if (RNG_GetFlagStatus(RNG_FLAG_CECS | RNG_FLAG_SECS) != RESET || millis() - t0 > 10) {
-      return 0;
+  while (millis() - t0 <= 10) {
+    uint32_t value = 0;
+    if (RNG_GetFlagStatus(RNG_FLAG_DRDY) != RESET) {
+      value = RNG_GetRandomNumber();
+    }
+    if (RNG_GetITStatus(RNG_IT_SEI) != RESET) {
+      // seed error: this number can't be used; clear the flag and restart, as in the reference manual
+      RNG_ClearITPendingBit(RNG_IT_SEI);
+      RNG_Cmd(DISABLE);
+      RNG_Cmd(ENABLE);
+    } else if (value != 0) {  // measured on the V303: about 1 read in 1000 is 0 with no error flag
+      return value;
     }
   }
-  return RNG_GetRandomNumber();
+  return 0;
+}
+
+uint32_t TRNGClass::read()
+{
+  uint32_t value = 0;
+  for (int i = 0; i < 32; i++) {
+    uint32_t raw = rawNumber();
+    if (raw == 0) {
+      return 0;
+    }
+    value = ((value << 7) | (value >> 25)) ^ raw;  // rotated, so one bit's bias doesn't add up
+  }
+  return value;
 }
 
 long TRNGClass::random(long howbig)
