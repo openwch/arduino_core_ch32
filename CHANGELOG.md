@@ -2,7 +2,7 @@
 
 All releases are installable from the Arduino Boards Manager (`package_ch32v_index.json`); older versions stay available there.
 
-## Unreleased (in the dev builds)
+## 1.0.8 (2026-12-23)
 
 ### New
 
@@ -11,7 +11,21 @@ All releases are installable from the Arduino Boards Manager (`package_ch32v_ind
 - `USBPD_SINK`: a simpler API with examples ([#290](https://github.com/openwch/arduino_core_ch32/pull/290) by @lemio)
 - **Servo** library: up to 12 servos on any pins ([#139](https://github.com/openwch/arduino_core_ch32/issues/139))
 - **EEPROM** keeps 1024 bytes in the last flash page on the V10x, V20x, V30x, X035, L10x and V4x7 ([#213](https://github.com/openwch/arduino_core_ch32/issues/213))
-- V407: DAC output, `TRNG` and `CAN` libraries
+- **Ethernet** library for the V407 (built-in MAC and 10M PHY): DHCP or a static address, link status, `EthernetClient`, `EthernetServer`, `EthernetUDP` and DNS ([#315](https://github.com/openwch/arduino_core_ch32/issues/315))
+- **SoftwareSerial** library: a serial port on any two pins, on every series
+- **TickTimer** library: calls a function every N ms, or once, without using up a hardware timer, on every series
+- **IWatchdog** and **WWatchdog** libraries: the independent and the window watchdog, on every series
+- **RTC** library: date, time and alarm on the V10x, V20x, V30x, L10x and V4x7
+- **LowPower** library: sleep, stop and standby, with wake-up from a pin, on the V10x, V20x, V30x, L10x and V4x7
+- **FlashStore** library: named values kept in flash, on every series except the V00x and VM00X
+- **HardwareCRC** library: CRC-32 from the CRC unit on the V10x, V20x, V30x, L10x and V4x7
+- **TRNG** (hardware random numbers) and **CAN** libraries for the V30x and V4x7
+- **OPA** library: the op-amp of the V4x7
+- `attachInterrupt(pin, function, RISING / FALLING / CHANGE)`, the standard Arduino form, on every series
+- V407: DAC output with `analogWrite()`
+- V407: `analogRead(ATEMP)` and `analogRead(AVREF)` for the internal temperature sensor and Vrefint, `analogReadVoltage()` (mV) and `analogReadTemperature()` (°C)
+- V407: PWM on the TIM1 N pins (PB13-PB15) and on the remapped TIM1-TIM4 pins
+- V407: USART9 and USART10, and the remapped UART pins
 - V305/V307: USART1 on PB15/PA8 (`Serial.setRx(PA8); Serial.setTx(PB15);`) ([#82](https://github.com/openwch/arduino_core_ch32/issues/82))
 - A board can set its own USB VID/PID for the X035 USB serial ([#302](https://github.com/openwch/arduino_core_ch32/pull/302) by @cumin777)
 - Dev builds in the Boards Manager, from a second index URL (see the README)
@@ -22,7 +36,13 @@ All releases are installable from the Arduino Boards Manager (`package_ch32v_ind
 - `USBPD_SINK` `requestVoltage()` picks a fixed PDO before a PPS range
 - `Wire` on the X035 full-remap pins PC18/PC19 (the debug pins are released) ([#300](https://github.com/openwch/arduino_core_ch32/pull/300) by @cumin777)
 - The V303CBT6 runs at its real clock (`millis()` was 9x slow)
+- V407: receiving on USART5-USART10
+- V407: `EEPROM` writes use the fast flash erase ([#213](https://github.com/openwch/arduino_core_ch32/issues/213))
 - Build warning about `GetTick` in the Wire driver ([#57](https://github.com/openwch/arduino_core_ch32/issues/57))
+
+### Known problems
+
+- V30x: the first `Serial` line printed right after `LowPower.deepSleep()` can come out garbled; the next lines are fine
 
 ## 1.0.7 (2026-11-13)
 
