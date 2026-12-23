@@ -48,18 +48,36 @@ char *dtostrf (double val, signed char width, unsigned char prec, char *sout) {
   unsigned long int_part = (unsigned long)val;
   double remainder = val - (double)int_part;
 
-  if(negative)
-    int_part = -int_part;
+  if (prec > 0) {
+    // Extract digits from the remainder
+    unsigned long dec_part = 0;
+    double decade = 1.0;
+    for(int i=0; i < prec; i++)
+      decade *= 10.0;
+    remainder *= decade;
+    dec_part = (int)remainder;
 
-  // Extract digits from the remainder
-  unsigned long dec_part = 0;
-  double decade = 1.0;
-  for(int i=0; i < prec; i++)
-    decade *= 10.0;
-  remainder *= decade;
-  dec_part = (int)remainder;
-
-  sprintf(sout, "%ld.%ld", int_part, dec_part);
+    // Zero-pad the decimal part ("0.07", not "0.7") and print the sign
+    // separately so that values between -1 and 0 keep it. The zeros are
+    // added by hand because this core's sprintf does not support "%0*ld"
+    char dec[12];
+    sprintf(dec, "%ld", dec_part);
+    if (negative) {
+      sprintf(sout, "-%ld.", int_part);
+    } else {
+      sprintf(sout, "%ld.", int_part);
+    }
+    for (int i = strlen(dec); i < prec; i++) {
+      strcat(sout, "0");
+    }
+    strcat(sout, dec);
+  } else {
+    if (negative) {
+      sprintf(sout, "-%ld", int_part);
+    } else {
+      sprintf(sout, "%ld", int_part);
+    }
+  }
 
   // Handle minimum field width of the output string
   // width is signed value, negative for left adjustment.
