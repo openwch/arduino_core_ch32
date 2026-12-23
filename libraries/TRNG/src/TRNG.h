@@ -33,7 +33,7 @@ class TRNGClass {
 public:
   void begin();
   void end();
-  // 32 random bits; 0 if the RNG reports a clock or seed error (then call begin() again)
+  // 32 random bits, made from 32 numbers of the RNG (12-17 us); 0 if it gives none for 10 ms (no begin() or no RNG clock)
   uint32_t read();
   // like Arduino's random(): [0, howbig) and [howsmall, howbig)
   long random(long howbig);
