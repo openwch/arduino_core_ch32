@@ -13,6 +13,7 @@
 /*
   TRNG library, based on the RNG example of the CH32V407 EVT (header above).
   Modified 18 November 2026 by medtty: made it an Arduino library for the V30x and V4x7
+  Modified 23 December 2026 by medtty: fixed the build on the V30x
 */
 
 // The hardware random number generator of the CH32V30x and CH32V4x7.
@@ -22,6 +23,10 @@
 
 #if !defined(CH32V30x) && !defined(CH32V4x7)
 #error "TRNG needs a chip with a hardware RNG (CH32V30x or CH32V4x7)"
+#endif
+
+#if defined(CH32V30x)
+#include "ch32v30x_rng.h"  // not in the V30x conf.h
 #endif
 
 class TRNGClass {
