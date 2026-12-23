@@ -167,7 +167,7 @@ receive buffer holds one 64-byte packet; USB flow control pauses the host
 until the sketch reads it. Writes can return fewer bytes and set
 `Serial.getWriteError()` when the host disconnects or does not accept data
 within 250 ms. Use USB serial from the main program, not an interrupt.
-See [USBSerial.ino](examples/USBSerial/USBSerial.ino). The USB descriptors
+See [USBSerial.ino](libraries/USBSerial/examples/USBSerial/USBSerial.ino). The USB descriptors
 use WCH's example VID/PID (`1a86:fe0c`) unless the board sets its own with
 `build.vid`/`build.pid` in boards.txt; check them before distributing a product. Native USB serial and USB-PD together have not been
 tested. A PlatformIO-built USB firmware image compiled and passed flash
