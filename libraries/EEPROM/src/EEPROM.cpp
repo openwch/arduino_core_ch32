@@ -258,12 +258,15 @@ bool EEPROMClass::commit()
 }
 
 bool EEPROMClass::end() {
-  bool retval;
-
-  retval = commit();
+  if (!_data) {
+    return true;
+  }
+  const bool retval = commit();
+  delete[] _data;
   _data = nullptr;
   _size = 0;
-  return(retval);
+  _dirty = false;
+  return retval;
 }
 
 #if !defined(NO_GLOBAL_INSTANCES) && !defined(NO_GLOBAL_EEPROM)
