@@ -63,16 +63,13 @@ void TwoWire::begin(bool generalCall)
 
 void TwoWire::begin(uint8_t address, bool generalCall, bool NoStretchMode)
 {
+  // Reuse allocated buffers across begin() calls. end() releases both.
   rxBufferIndex = 0;
   rxBufferLength = 0;
-  rxBuffer = nullptr;
-  rxBufferAllocated = 0;
   resetRxBuffer();
 
   txDataSize = 0;
   txAddress = 0;
-  txBuffer = nullptr;
-  txBufferAllocated = 0;
   resetTxBuffer();
 
   _i2c.__this = (void *)this;
