@@ -14,6 +14,10 @@
 
 #include "ch32x035_usbfs_device.h"
 #include "wiring_time.h"
+#if defined(CH32X035_USB_ISP_AUTO)
+#include "ch32x035_flash.h"
+#include "core_riscv.h"
+#endif
 
 /*******************************************************************************/
 /* Variable Definition */
@@ -36,6 +40,12 @@ volatile uint8_t  USBFS_ReportSession;
 volatile uint8_t  USBFS_LineOpen;
 volatile uint8_t  USBFS_RxLength;
 volatile uint8_t  USBFS_RxOffset;
+
+#if defined(CH32X035_USB_ISP_AUTO)
+/* Reset into USB ISP only after the control request status IN completes. */
+static uint8_t USBFS_Touch1200;
+static uint8_t USBFS_BootPending;
+#endif
 
 /* Endpoint Buffer */
 __attribute__ ((aligned(4))) uint8_t USBFS_EP0_4Buf[ DEF_USBD_UEP0_SIZE ];
@@ -157,6 +167,10 @@ void USBFS_Device_Init( FunctionalState sta , PWR_VDD VDD_Voltage)
         delayMicroseconds( 10 );
         USBFSD->BASE_CTRL = 0x00;
         NVIC_DisableIRQ( USBFS_IRQn );
+#if defined(CH32X035_USB_ISP_AUTO)
+        USBFS_Touch1200 = 0;
+        USBFS_BootPending = 0;
+#endif
     }
 }
 
@@ -371,6 +385,18 @@ void USBFS_IRQHandler( void )
                 {
                     /* end-point 0 data in interrupt */
                     case USBFS_UIS_TOKEN_IN | DEF_UEP0:
+#if defined(CH32X035_USB_ISP_AUTO)
+                        if (USBFS_BootPending && USBFS_SetupReqType == (USB_REQ_TYP_CLASS | USB_REQ_RECIP_INTERF) &&
+                            USBFS_SetupReqCode == CDC_SET_LINE_CTLSTE && USBFS_SetupReqIndex == 0 &&
+                            USBFS_SetupReqLen == 0)
+                        {
+                            USBFS_BootPending = 0;
+                            USBFS_Touch1200 = 0;
+                            USBFSD->INT_FG = USBFS_UIF_TRANSFER;
+                            SystemReset_StartMode(Start_Mode_BOOT);
+                            NVIC_SystemReset();
+                        }
+#endif
                         if( USBFS_SetupReqLen == 0 )
                         {
                             USBFSD->UEP0_CTRL_H = (USBFSD->UEP0_CTRL_H & ~USBFS_UEP_R_RES_MASK) | USBFS_UEP_R_TOG | USBFS_UEP_R_RES_ACK;
@@ -435,6 +461,10 @@ void USBFS_IRQHandler( void )
                             if ( ( USBFS_SetupReqType & USB_REQ_TYP_MASK ) != USB_REQ_TYP_STANDARD )
                             {
                                 /* Non-standard request end-point 0 Data download */
+#if defined(CH32X035_USB_ISP_AUTO)
+                                uint8_t validLineCoding = USBFS_SetupReqType == (USB_REQ_TYP_CLASS | USB_REQ_RECIP_INTERF) &&
+                                                          USBFS_SetupReqIndex == 0 && USBFS_SetupReqLen == 7 && len == 7;
+#endif
                                 USBFS_SetupReqLen = 0;
                                 /* Non-standard request end-point 0 Data download */
                                 if( USBFS_SetupReqCode == CDC_SET_LINE_CODING )
@@ -459,6 +489,10 @@ void USBFS_IRQHandler( void )
                                       baudrate += ((uint32_t)USBFS_EP0_4Buf[ 2 ] << 16 );
                                       baudrate += ((uint32_t)USBFS_EP0_4Buf[ 3 ] << 24 );
                                       Uart.Com_Cfg[ 7 ] = Uart.Rx_TimeOutMax;
+#if defined(CH32X035_USB_ISP_AUTO)
+                                      if (validLineCoding)
+                                          USBFS_Touch1200 = (baudrate == 1200U);
+#endif
 
                                       UART2_USB_Init( );
                                  }
@@ -497,6 +531,9 @@ void USBFS_IRQHandler( void )
 
             /* Setup stage processing */
             case USBFS_UIS_TOKEN_SETUP:
+#if defined(CH32X035_USB_ISP_AUTO)
+                USBFS_BootPending = 0;
+#endif
                 USBFSD->UEP0_CTRL_H = USBFS_UEP_T_TOG|USBFS_UEP_T_RES_NAK|USBFS_UEP_R_TOG|USBFS_UEP_R_RES_NAK;
 
                 /* Store All Setup Values */
@@ -521,9 +558,20 @@ void USBFS_IRQHandler( void )
                                 break;
 
                             case CDC_SET_LINE_CODING:
+#if defined(CH32X035_USB_ISP_AUTO)
+                                /* Disarm until a complete, valid line coding is received. */
+                                if (USBFS_SetupReqType == (USB_REQ_TYP_CLASS | USB_REQ_RECIP_INTERF) && USBFS_SetupReqIndex == 0)
+                                    USBFS_Touch1200 = 0;
+#endif
                                 break;
 
                             case CDC_SET_LINE_CTLSTE:
+#if defined(CH32X035_USB_ISP_AUTO)
+                                if (USBFS_SetupReqType == (USB_REQ_TYP_CLASS | USB_REQ_RECIP_INTERF) &&
+                                    USBFS_SetupReqIndex == 0 && USBFS_SetupReqLen == 0 &&
+                                    USBFS_DevEnumStatus && USBFS_Touch1200 && USBFS_LineOpen && !(USBFS_SetupReqValue & 1))
+                                    USBFS_BootPending = 1;
+#endif
                                 USBFS_LineOpen = (USBFS_SetupReqValue & 1) != 0;
                                 if (USBFS_SetupReqValue & 1)
                                     ++USBFS_ReportSession;
@@ -641,6 +689,13 @@ void USBFS_IRQHandler( void )
                             USBFS_DevEnumStatus = USBFS_DevConfig != 0;
                             if (!USBFS_DevEnumStatus)
                                 USBFS_LineOpen = 0;
+#if defined(CH32X035_USB_ISP_AUTO)
+                            if (!USBFS_DevEnumStatus)
+                            {
+                                USBFS_Touch1200 = 0;
+                                USBFS_BootPending = 0;
+                            }
+#endif
                             ++USBFS_ReportSession;
                             break;
 
@@ -873,6 +928,10 @@ void USBFS_IRQHandler( void )
     else if( intflag & USBFS_UIF_BUS_RST )
     {
         /* usb reset interrupt processing */
+#if defined(CH32X035_USB_ISP_AUTO)
+        USBFS_Touch1200 = 0;
+        USBFS_BootPending = 0;
+#endif
         USBFS_DevConfig = 0;
         USBFS_DevAddr = 0;
         USBFS_DevSleepStatus = 0;

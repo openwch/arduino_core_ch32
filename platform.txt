@@ -189,6 +189,14 @@ tools.wchisp.upload.params.verbose=
 tools.wchisp.upload.params.quiet=
 tools.wchisp.upload.pattern="{path}{cmd}" {upload.verbose} flash "{build.path}/{build.project_name}.elf"
 
+## WCH-ISP (Auto USB CDC, CH32X035)
+tools.wchisp_auto.path={runtime.tools.wchisp.path}/
+tools.wchisp_auto.cmd=wchisp
+tools.wchisp_auto.cmd.windows=wchisp.exe
+tools.wchisp_auto.upload.params.verbose=
+tools.wchisp_auto.upload.params.quiet=
+tools.wchisp_auto.upload.pattern="{path}{cmd}" {upload.verbose} flash "{build.path}/{build.project_name}.hex"
+
 
 # Debugger configuration (general options)
 # ----------------------------------------

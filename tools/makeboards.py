@@ -208,6 +208,16 @@ def build_upload(series, values):
     print(f'{menu_isp}.upload.options=')
     print(f'{menu_isp}.upload.tool=wchisp')
 
+    if series == 'CH32X035':
+        menu_auto = f'{menu}.ispAutoMethod'
+        print(f'{menu_auto}=WCH-ISP (Auto USB CDC)')
+        print(f'{menu_auto}.upload.protocol=')
+        print(f'{menu_auto}.upload.options=')
+        print(f'{menu_auto}.upload.tool=wchisp_auto')
+        print(f'{menu_auto}.upload.use_1200bps_touch=true')
+        print(f'{menu_auto}.upload.wait_for_upload_port=false')
+        print(f'{menu_auto}.build.extra_flags=-DCH32X035_USB_ISP_AUTO')
+
     print()
 
 
