@@ -14,6 +14,7 @@
 #include "clock.h"
 #include "core_riscv_ch32yyxx.h"
 #include "ch32yyxx_rcc.h"
+#include "UartActivityLed.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -103,6 +104,9 @@ void __attribute__((weak)) SysTick_Handler(void)
 {
   msTick+=TICK_FREQ_1KHz;
   osSystickHandler();
+#if defined(UART_ACTIVITY_LED_ENABLED)
+  uartActivityLedTick();
+#endif
   SysTick->SR = 0;
 }
 
@@ -166,6 +170,9 @@ void __attribute__((weak)) SysTick_Handler(void)
   SysTick->CNTH0=0;SysTick->CNTH1=0;SysTick->CNTH2=0;SysTick->CNTH3=0;
   SysTick->CTLR=0x1;
   osSystickHandler();
+#if defined(UART_ACTIVITY_LED_ENABLED)
+  uartActivityLedTick();
+#endif
 }
 
 #endif
