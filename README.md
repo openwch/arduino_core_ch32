@@ -173,6 +173,17 @@ use WCH's example VID/PID (`1a86:fe0c`) unless the board sets its own with
 tested. A PlatformIO-built USB firmware image compiled and passed flash
 readback, but did not enumerate in the latest hardware test.
 
+For automatic USB ISP uploads on CH32X035, select USB CDC Serial, 48 MHz
+and **Upload method → WCH-ISP (Auto USB CDC)**. This opt-in mode starts USB
+CDC before `setup()` and reserves a 1200 bps open/close sequence to enter
+the factory USB ISP bootloader. Use a compatible `wchisp` installation and
+USB driver for your operating system; the upload recipe uses Intel HEX.
+Select the running sketch's USB CDC port before uploading. Start with only
+one ISP target connected. If the running sketch has no working USB CDC port
+(e.g. on a fresh chip, after `Serial.end()`, or after a crash), enter ISP
+manually or use WCH-SWD for recovery. The normal WCH-ISP and WCH-SWD options
+remain unchanged.
+
 Library examples are under **File → Examples → (Examples for CH32 MCU EVT Boards)**: EEPROM, Servo (Sweep), SPI (SPI flash), Wire (I2C scanner, AT24C02, I2C slave), SoftwareSerial, TickTimer, FlashStore, RTC, LowPower, IWatchdog, WWatchdog, HardwareCRC, USBPD_SINK, CAN, TRNG, and on the V407 Ethernet and OPA. The table above shows which series each one supports.
 
 ### Using the WCH peripheral drivers

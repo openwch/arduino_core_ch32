@@ -265,6 +265,13 @@ CH32X035_EVT.menu.upload_method.ispMethod=WCH-ISP
 CH32X035_EVT.menu.upload_method.ispMethod.upload.protocol=
 CH32X035_EVT.menu.upload_method.ispMethod.upload.options=
 CH32X035_EVT.menu.upload_method.ispMethod.upload.tool=wchisp
+CH32X035_EVT.menu.upload_method.ispAutoMethod=WCH-ISP (Auto USB CDC)
+CH32X035_EVT.menu.upload_method.ispAutoMethod.upload.protocol=
+CH32X035_EVT.menu.upload_method.ispAutoMethod.upload.options=
+CH32X035_EVT.menu.upload_method.ispAutoMethod.upload.tool=wchisp_auto
+CH32X035_EVT.menu.upload_method.ispAutoMethod.upload.use_1200bps_touch=true
+CH32X035_EVT.menu.upload_method.ispAutoMethod.upload.wait_for_upload_port=false
+CH32X035_EVT.menu.upload_method.ispAutoMethod.build.extra_flags=-DCH32X035_USB_ISP_AUTO
 
 
 # Clock Select
