@@ -50,14 +50,14 @@ class TwoWire : public Stream {
     typedef std::function<void(void)> cb_function_request_t;
 
   private:
-    uint8_t *rxBuffer;           //Dynamic application and release 
-    uint16_t rxBufferAllocated;   
+    uint8_t *rxBuffer = nullptr;
+    uint16_t rxBufferAllocated = 0;
     uint16_t rxBufferIndex;
     uint16_t rxBufferLength;
 
     uint8_t txAddress;
-    uint8_t *txBuffer;           //Dynamic application and release
-    uint16_t txBufferAllocated;
+    uint8_t *txBuffer = nullptr;
+    uint16_t txBufferAllocated = 0;
     uint16_t txDataSize;
 
     uint8_t transmitting;
