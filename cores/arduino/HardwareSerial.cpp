@@ -28,8 +28,135 @@
 #include <stdio.h>
 #include "Arduino.h"
 #include "HardwareSerial.h"
+#include "UartActivityLed.h"
 
 #if defined(UART_MODULE_ENABLED) && !defined(UART_MODULE_ONLY)
+
+#if defined(UART_ACTIVITY_LED_ENABLED)
+
+#ifdef SERIAL_TX_LED_PIN
+static_assert(SERIAL_TX_LED_ACTIVE == LOW || SERIAL_TX_LED_ACTIVE == HIGH,
+              "SERIAL_TX_LED_ACTIVE must be HIGH or LOW");
+#endif
+#ifdef SERIAL_RX_LED_PIN
+static_assert(SERIAL_RX_LED_ACTIVE == LOW || SERIAL_RX_LED_ACTIVE == HIGH,
+              "SERIAL_RX_LED_ACTIVE must be HIGH or LOW");
+#endif
+#if defined(SERIAL_TX_LED_PIN) && defined(SERIAL_RX_LED_PIN)
+static_assert(SERIAL_TX_LED_PIN != SERIAL_RX_LED_PIN,
+              "TX and RX activity LEDs need distinct pins");
+#endif
+
+struct UartActivityLed {
+  volatile uint32_t events;
+  uint32_t seen;
+  PinName pin;
+  uint8_t hold;
+
+  void begin(PinName resolvedPin, uint32_t active)
+  {
+    pin = resolvedPin;
+    set_GPIO_Port_Clock(CH_PORT(pin));
+    // Preload the inactive level before switching to output mode.
+    digitalWriteFast(pin, !active);
+    pin_function(pin, CH_PIN_DATA(CH_MODE_OUTPUT_2MHz, CH_CNF_OUTPUT_PP, 0, 0));
+    events = seen = hold = 0;
+  }
+
+  void end(uint32_t active)
+  {
+    if (pin != NC) {
+      digitalWriteFast(pin, !active);
+    }
+    hold = 0;
+  }
+
+  void tick(uint32_t active)
+  {
+    // Only the event producer writes events. The tick never clears it,
+    // so a UART IRQ preempting this tick is observed on the next tick.
+    const uint32_t current = events;
+    if (current != seen) {
+      seen = current;
+      if (!hold) {
+        digitalWriteFast(pin, active);
+      }
+      hold = SERIAL_LED_HOLD_MS;
+    } else if (hold && --hold == 0) {
+      digitalWriteFast(pin, !active);
+    }
+  }
+};
+
+// Only the HardwareSerial object that opened the selected peripheral
+// may start, stop or signal the indicators.
+static HardwareSerial *volatile uartLedOwner = NULL;
+#ifdef SERIAL_TX_LED_PIN
+static UartActivityLed txLed;
+#endif
+#ifdef SERIAL_RX_LED_PIN
+static UartActivityLed rxLed;
+#endif
+
+static void uartLedStop(HardwareSerial *owner)
+{
+  if (uartLedOwner != owner) {
+    return;
+  }
+  uartLedOwner = NULL;
+#ifdef SERIAL_TX_LED_PIN
+  txLed.end(SERIAL_TX_LED_ACTIVE);
+#endif
+#ifdef SERIAL_RX_LED_PIN
+  rxLed.end(SERIAL_RX_LED_ACTIVE);
+#endif
+}
+
+static void uartLedStart(HardwareSerial *owner)
+{
+  uartLedOwner = NULL;
+#ifdef SERIAL_TX_LED_PIN
+  const PinName txPin = digitalPinToPinName(SERIAL_TX_LED_PIN);
+  if (txPin == NC || get_GPIO_Port(CH_PORT(txPin)) == NULL) {
+    return;
+  }
+#endif
+#ifdef SERIAL_RX_LED_PIN
+  const PinName rxPin = digitalPinToPinName(SERIAL_RX_LED_PIN);
+  if (rxPin == NC || get_GPIO_Port(CH_PORT(rxPin)) == NULL) {
+    return;
+  }
+#endif
+#if defined(SERIAL_TX_LED_PIN) && defined(SERIAL_RX_LED_PIN)
+  // Distinct Arduino pin numbers can still alias the same physical pad.
+  if (CH_PORT(txPin) == CH_PORT(rxPin) && CH_PIN(txPin) == CH_PIN(rxPin)) {
+    return;
+  }
+#endif
+#ifdef SERIAL_TX_LED_PIN
+  txLed.begin(txPin, SERIAL_TX_LED_ACTIVE);
+#endif
+#ifdef SERIAL_RX_LED_PIN
+  rxLed.begin(rxPin, SERIAL_RX_LED_ACTIVE);
+#endif
+  // Publish the owner only after GPIO and counters are initialized.
+  uartLedOwner = owner;
+}
+
+extern "C" void uartActivityLedTick(void)
+{
+  if (uartLedOwner == NULL) {
+    return;
+  }
+#ifdef SERIAL_TX_LED_PIN
+  txLed.tick(SERIAL_TX_LED_ACTIVE);
+#endif
+#ifdef SERIAL_RX_LED_PIN
+  rxLed.tick(SERIAL_RX_LED_ACTIVE);
+#endif
+}
+
+#endif // UART_ACTIVITY_LED_ENABLED
 
 #if ENABLE_RX_BUFFER
 // RX ring buffers: rx_owner[] holds the HardwareSerial object that opened each
@@ -92,7 +219,12 @@ static int rx_index(USART_TypeDef *uart, IRQn_Type *irq)
 static RX_IRQ_INLINE void rx_irq(USART_TypeDef *uart, int idx)
 {
   // RXNE, or an overrun: reading STATR then DATAR clears both
+#if defined(UART_ACTIVITY_LED_ENABLED) && defined(SERIAL_RX_LED_PIN)
+  const uint32_t status = uart->STATR;
+  if ((status & (USART_FLAG_RXNE | USART_FLAG_ORE)) == 0) {
+#else
   if ((uart->STATR & (USART_FLAG_RXNE | USART_FLAG_ORE)) == 0) {
+#endif
     return;
   }
   unsigned char c = (unsigned char)uart->DATAR;
@@ -100,6 +232,13 @@ static RX_IRQ_INLINE void rx_irq(USART_TypeDef *uart, int idx)
   if (obj == NULL) {
     return;
   }
+#if defined(UART_ACTIVITY_LED_ENABLED) && defined(SERIAL_RX_LED_PIN)
+  // Count actual receive activity, including bytes dropped by a full ring.
+  // An overrun-only interrupt is not a new received byte.
+  if ((status & USART_FLAG_RXNE) && uart == SERIAL_LED_UART && obj == uartLedOwner) {
+    ++rxLed.events;
+  }
+#endif
   rx_buffer_index_t next_head = (rx_buffer_index_t)((obj->_rx_buffer_head + 1) % SERIAL_RX_BUFFER_SIZE);
   if (next_head != obj->_rx_buffer_tail) {   // buffer full: the byte is dropped
     obj->_rx_buffer[obj->_rx_buffer_head] = c;
@@ -283,7 +422,17 @@ void HardwareSerial::begin(unsigned long baud, byte config)
       break;
   }
   
+#if defined(UART_ACTIVITY_LED_ENABLED)
+  uartLedStop(this);
+#endif
   uart_init(&_serial, (uint32_t)baud, databits, parity, stopbits);
+#if defined(UART_ACTIVITY_LED_ENABLED)
+  // uart_init() has no success return; like the RX setup below, this
+  // assumes a valid UART pin configuration and uses the resolved peripheral.
+  if (_serial.uart == SERIAL_LED_UART) {
+    uartLedStart(this);
+  }
+#endif
 
 #if ENABLE_RX_BUFFER
   // Received bytes go into this object's ring buffer from the UART's RX
@@ -311,6 +460,9 @@ void HardwareSerial::end()
   _rx_buffer_head = _rx_buffer_tail;
 #endif
 
+#if defined(UART_ACTIVITY_LED_ENABLED)
+  uartLedStop(this);
+#endif
   uart_deinit(&_serial);
 }
 
@@ -374,7 +526,15 @@ size_t HardwareSerial::write(const uint8_t *buffer, size_t size)
 
 size_t HardwareSerial::write(uint8_t c)
 {
+#if defined(UART_ACTIVITY_LED_ENABLED) && defined(SERIAL_TX_LED_PIN)
+  const size_t written = uart_putc(&_serial, c);
+  if (written && _serial.uart == SERIAL_LED_UART && uartLedOwner == this) {
+    ++txLed.events;
+  }
+  return written;
+#else
   return uart_putc(&_serial, c);
+#endif
 }
 
 void HardwareSerial::setRx(uint32_t _rx)
