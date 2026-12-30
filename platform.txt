@@ -177,7 +177,8 @@ tools.WCH_linkE.upload.config={wch.openocd.dir}/bin/wch-riscv.cfg
 # macOS: OpenOCD keeps MounRiver's folder layout
 tools.WCH_linkE.path.macosx={wch.openocd.dir}/OpenOCD/OpenOCD/bin/
 tools.WCH_linkE.upload.config.macosx={wch.openocd.dir}/OpenOCD/OpenOCD/bin/wch-riscv.cfg
-tools.WCH_linkE.upload.pattern="{path}{cmd}" -f "{upload.config}" -c init -c halt -c "program {{build.path}/{build.project_name}.elf} verify; wlink_reset_resume; exit;"
+# Modified 30 December 2026 by medtty (chip check: stops the upload if the chip on the link is not the selected series)
+tools.WCH_linkE.upload.pattern="{path}{cmd}" -f "{upload.config}" -f "{runtime.platform.path}/tools/ch32_chip_check.tcl" -c init -c halt -c "ch32_chip_check {build.series}" -c "program {{build.path}/{build.project_name}.elf} verify; wlink_reset_resume; exit;"
 
 #tools.WCH_linkE.upload.pattern="{path}{cmd}" -f {upload.config} -c init -c halt -c "program {{build.path}/{build.project_name}.elf}; verify_image {{build.path}/{build.project_name}.elf}; wlink_reset_resume;  exit;"
 
