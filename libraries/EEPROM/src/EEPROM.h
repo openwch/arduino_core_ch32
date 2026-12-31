@@ -62,6 +62,9 @@ class EEPROMClass {
   public:
     EEPROMClass(void);
     ~EEPROMClass(void);
+    // Each instance owns its RAM buffer until end().
+    EEPROMClass(const EEPROMClass &) = delete;
+    EEPROMClass &operator=(const EEPROMClass &) = delete;
 
     void begin(void);
 
